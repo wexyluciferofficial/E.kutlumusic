@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sanal Kedim 🐾</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* YAZI SEÇİLMESİNİ VE MAVİ KUTULARI ENGELLER */
+    * { 
+      margin: 0; padding: 0; box-sizing: border-box; 
+      user-select: none; -webkit-user-select: none; 
+      -webkit-tap-highlight-color: transparent; 
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* RENGARENK HAREKETLİ ARKA PLAN */
+    body {
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      padding: 20px; overflow: hidden;
+      background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a18cd1, #84fab0);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* OYUN KUTUSU (Cam Efekti) */
+    .game-container {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+      border: 3px solid #fff;
+      border-radius: 35px;
+      padding: 25px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1), inset 0 0 20px rgba(255,255,255,0.5);
+      position: relative; text-align: center;
+    }
+
+    /* İSİM VERME EKRANI (MODAL) */
+    #nameModal {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(5px);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 999; transition: opacity 0.3s;
+    }
+    .modal-content {
+      background: #fff; padding: 30px; border-radius: 25px;
+      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      border: 4px solid #ff9a9e;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
+    .modal-content h2 { color: #d46a6a; margin-bottom: 15px; font-size: 1.8rem; }
+    .modal-content input {
+      width: 100%; padding: 12px; border: 2px solid #a18cd1;
+      border-radius: 15px; font-size: 1.1rem; text-align: center;
+      outline: none; margin-bottom: 15px; color: #333; font-weight: 600;
+    }
+    .modal-content button {
+      background: #a18cd1; color: #fff; border: none;
+      padding: 12px 30px; border-radius: 50px; font-size: 1.1rem;
+      font-weight: 700; cursor: pointer; transition: 0.2s;
+      box-shadow: 0 5px 15px rgba(161, 140, 209, 0.4);
+    }
+    .modal-content button:hover { background: #8b73c6; transform: scale(1.05); }
+
+    /* BAŞLIK VE KEDİ İSMİ */
+    .cat-name-display {
+      font-size: 1.8rem; color: #333; font-weight: 700;
+      margin-bottom: 5px; text-shadow: 1px 1px 0 #fff;
+    }
+    .subtitle { font-size: 0.9rem; color: #666; margin-bottom: 15px; font-weight: 600; }
+    /* İHTİYAÇ BARLARI */
+.bars-container {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 20px; background: rgba(255,255,255,0.6);
+  padding: 15px; border-radius: 20px; border: 2px solid #fff;
+}
+.bar-wrapper { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+.bar-bg {
+  flex: 1; height: 14px; background: #e0e0e0;
+  border-radius: 10px; overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+.bar-fill { height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+
+/* Neon Bar Renkleri */
+#hungerBar { background: linear-gradient(90deg, #ff7675, #ff4757); width: 100%; box-shadow: 0 0 10px #ff7675; }
+#happinessBar { background: linear-gradient(90deg, #ffeaa7, #fdcb6e); width: 100%; box-shadow: 0 0 10px #ffeaa7; }
+#energyBar { background: linear-gradient(90deg, #74b9ff, #0984e3); width: 100%; box-shadow: 0 0 10px #74b9ff; }
+
+/* BUTONLAR */
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.actions button {
+  border: none; border-radius: 20px; padding: 12px 5px;
+  color: #fff; font-weight: 700; font-size: 0.85rem;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.15);
+}
+.actions button:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+.actions button span { font-size: 1.6rem; }
+
+/* Buton Renkleri */
+.btn-feed { background: #ff9f43; }
+.btn-play { background: #a29bfe; }
+.btn-sleep { background: #74b9ff; }
+.btn-love { background: #ff7675; }
+.btn-wash { background: #55efc4; color: #333; }
+.btn-treat { background: #fdcb6e; color: #333; }
+
+/* PUAN GÖSTERGESİ */
+.points-box {
+  background: #fff; border: 3px solid #ffeaa7;
+  border-radius: 50px; padding: 10px 20px;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 800; color: #d46a6a; font-size: 1.1rem;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+      </style>
+</head>
+<body>
+
+  <!-- İSİM VERME EKRANI -->
+  <div id="nameModal">
+    <div class="modal-content">
+      <h2>🐾 Kediye Bir İsim Ver</h2>
+      <input type="text" id="nameInput" placeholder="Örn: Pamuk, Mırmır, Boncuk..." maxlength="15">
+      <br>
+      <button onclick="startGame()">Oyuna Başla</button>
+    </div>
+  </div>
+
+  <!-- OYUN ALANI -->
+  <div class="game-container">
+    <div class="cat-name-display" id="displayName">Kedi</div>
+    <div class="subtitle">Ona iyi bak, mutlu olsun! ✨</div>
+
+    <!-- İHTİYAÇ BARLARI -->
+    <div class="bars-container">
+      <div class="bar-wrapper">
+        <span>🍖</span>
+        <div class="bar-bg"><div class="bar-fill" id="hungerBar"></div></div>
+      </div>
+      <div class="bar-wrapper">
+        <span>❤️</span>
+        <div class="bar-bg"><div class="bar-fill" id="happinessBar"></div></div>
+      </div>
+      <div class="bar-wrapper">
+        <span>⚡</span>
+        <div class="bar-bg"><div class="bar-fill" id="energyBar"></div></div>
+      </div>
+    </div>
+
+    <!-- KEDİ ÇİZİMİ (SVG) -->
+    <div class="cat-area" id="catArea" style="height: 170px; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; transition: transform 0.2s;">
+      <svg width="150" height="150" viewBox="0 0 100 100" id="catSvg">
+        <!-- Kuyruk -->
+        <path d="M 75 80 Q 95 80 90 50" stroke="#a18cd1" stroke-width="8" fill="none" stroke-linecap="round" id="tail"/>
+        <!-- Gövde -->
+        <ellipse cx="50" cy="80" rx="30" ry="25" fill="#a18cd1"/>
+        <!-- Kafa -->
+        <circle cx="50" cy="45" r="25" fill="#a18cd1"/>
+        <!-- Kulaklar -->
+        <polygon points="30,30 20,10 40,25" fill="#a18cd1"/>
+        <polygon points="70,30 80,10 60,25" fill="#a18cd1"/>
+        <polygon points="32,28 24,14 38,25" fill="#ffb6c1"/>
+        <polygon points="68,28 76,14 62,25" fill="#ffb6c1"/>
+        <!-- Gözler -->
+        <circle cx="38" cy="45" r="5" fill="#fff" id="leftEye"/>
+        <circle cx="62" cy="45" r="5" fill="#fff" id="rightEye"/>
+        <circle cx="38" cy="45" r="2.5" fill="#333" id="leftPupil"/>
+        <circle cx="62" cy="45" r="2.5" fill="#333" id="rightPupil"/>
+        <!-- Burun ve Ağız -->
+        <polygon points="48,53 52,53 50,56" fill="#ff7675"/>
+        <path d="M 45 60 Q 50 65 55 60" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" id="mouth"/>
+        <!-- Bıyıklar -->
+        <line x1="20" y1="50" x2="35" y2="52" stroke="#fff" stroke-width="1.5"/>
+        <line x1="20" y1="55" x2="35" y2="55" stroke="#fff" stroke-width="1.5"/>
+        <line x1="80" y1="50" x2="65" y2="52" stroke="#fff" stroke-width="1.5"/>
+        <line x1="80" y1="55" x2="65" y2="55" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- AKSİYON BUTONLARI -->
+    <div class="actions">
+      <button class="btn-feed" onclick="action('feed')"><span>🍖</span> Mama Ver</button>
+      <button class="btn-play" onclick="action('play')"><span>🧶</span> Oyna</button>
+      <button class="btn-sleep" onclick="action('sleep')"><span>💤</span> Uyut</button>
+      <button class="btn-love" onclick="action('love')"><span>❤️</span> Sev</button>
+      <button class="btn-wash" onclick="action('wash')"><span>🛁</span> Yıka</button>
+      <button class="btn-treat" onclick="action('treat')"><span>🐟</span> Ödül</button>
+    </div>
+
+    <!-- PATİ PUANI -->
+    <div class="points-box">
+      <span>🐾</span> Puan: <span id="pointsText">0</span>
+    </div>
+  </div>
+  <script>
+  // Oyun Değişkenleri
+  let state = {
+    name: "Kedi",
+    hunger: 100,
+    happiness: 100,
+    energy: 100,
+    points: 0
+  };
+
+  // HTML Elemanları
+  const nameModal = document.getElementById('nameModal');
+  const nameInput = document.getElementById('nameInput');
+  const displayName = document.getElementById('displayName');
+  const hungerBar = document.getElementById('hungerBar');
+  const happinessBar = document.getElementById('happinessBar');
+  const energyBar = document.getElementById('energyBar');
+  const pointsText = document.getElementById('pointsText');
+  const tail = document.getElementById('tail');
+  const mouth = document.getElementById('mouth');
+  const leftEye = document.getElementById('leftEye');
+  const rightEye = document.getElementById('rightEye');
+
+  // Tarayıcıdan Kayıtlı Veriyi Yükle
+  function loadGame() {
+    const saved = localStorage.getItem('sanalKediVerisi');
+    if (saved) {
+      state = JSON.parse(saved);
+      nameModal.style.display = 'none'; // İsim zaten kayıtlıysa ekranı gizle
+    } else {
+      nameModal.style.display = 'flex'; // İsim yoksa sor
+    }
+    updateUI();
+  }
+
+  // İsmi Kaydet ve Oyunu Başlat
+  window.startGame = function() {
+    const enteredName = nameInput.value.trim();
+    if (enteredName !== "") {
+      state.name = enteredName;
+      localStorage.setItem('sanalKediVerisi', JSON.stringify(state));
+      nameModal.style.display = 'none';
+      updateUI();
+      popText(`Merhaba ${state.name}! 🐾`);
+    } else {
+      nameInput.style.borderColor = "red";
+      setTimeout(() => nameInput.style.borderColor = "#a18cd1", 500);
+    }
+  }
+
+  // Enter tuşuyla isim kaydetme
+  nameInput.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") startGame();
+  });
+
+  // Verileri Kaydet
+  function saveGame() {
+    localStorage.setItem('sanalKediVerisi', JSON.stringify(state));
+  }
+        // Arayüzü Güncelle
+    function updateUI() {
+      // İsim güncelle (Büyük harfle başlasın)
+      displayName.innerText = state.name.charAt(0).toUpperCase() + state.name.slice(1);
+
+      // Barları sınırla ve genişliklerini ayarla
+      state.hunger = Math.max(0, Math.min(100, state.hunger));
+      state.happiness = Math.max(0, Math.min(100, state.happiness));
+      state.energy = Math.max(0, Math.min(100, state.energy));
+
+      hungerBar.style.width = state.hunger + '%';
+      happinessBar.style.width = state.happiness + '%';
+      energyBar.style.width = state.energy + '%';
+
+      pointsText.innerText = state.points;
+
+      // Kedinin Ruh Hali
+      if (state.hunger < 30 || state.happiness < 30 || state.energy < 20) {
+        mouth.setAttribute('d', 'M 45 62 Q 50 55 55 62'); // Üzgün
+        leftEye.setAttribute('r', '4'); rightEye.setAttribute('r', '4');
+      } else if (state.happiness > 80) {
+        mouth.setAttribute('d', 'M 40 58 Q 50 68 60 58'); // Mutlu
+        leftEye.setAttribute('r', '6'); rightEye.setAttribute('r', '6');
+      } else {
+        mouth.setAttribute('d', 'M 45 60 Q 50 65 55 60'); // Normal
+        leftEye.setAttribute('r', '5'); rightEye.setAttribute('r', '5');
+      }
+
+      saveGame();
+    }
+
+    // Aksiyonlar (Butonlara basılınca)
+    window.action = function(type) {
+      // Kuyruk sallama efekti
+      tail.style.transition = 'none';
+      tail.style.transform = 'rotate(25deg)';
+      setTimeout(() => { tail.style.transition = 'transform 0.4s'; tail.style.transform = 'rotate(0deg)'; }, 50);
+
+      if (type === 'feed') {
+        if (state.points >= 5) {
+          state.hunger = Math.min(100, state.hunger + 20);
+          state.points -= 5;
+          popText(`${state.name} mama yedi! 🍖`);
+        } else popText("Mama için 5 puan lazım! 😿");
+      } 
+      else if (type === 'play') {
+        if (state.energy > 10) {
+          state.happiness = Math.min(100, state.happiness + 15);
+          state.energy = Math.max(0, state.energy - 10);
+          state.hunger = Math.max(0, state.hunger - 5);
+          state.points += 10;
+          popText("Çok eğlenceli! 🧶");
+        } else popText(`${state.name} çok yorgun! 😴`);
+      } 
+      else if (type === 'sleep') {
+        state.energy = Math.min(100, state.energy + 30);
+        state.hunger = Math.max(0, state.hunger - 10);
+        popText("Zzz... 💤");
+      } 
+      else if (type === 'love') {
+        state.happiness = Math.min(100, state.happiness + 10);
+        state.points += 2;
+        popText("Mırrr... ❤️");
+      } 
+      else if (type === 'wash') {
+        state.happiness = Math.min(100, state.happiness + 5);
+        state.points += 5;
+        popText("Kıpır kıpır! 🛁");
+      }
+      else if (type === 'treat') {
+        if (state.points >= 15) {
+          state.hunger = Math.min(100, state.hunger + 15);
+          state.happiness = Math.min(100, state.happiness + 15);
+          state.points -= 15;
+          popText("Harika bir ödül! 🐟");
+        } else popText("Ödül için 15 puan lazım! 🐾");
+      }
+
+      updateUI();
+    };
+
+    // Ekranda Uçan Yazı Efekti
+    function popText(message) {
+      const div = document.createElement('div');
+      div.innerText = message;
+      div.style.position = 'absolute';
+      div.style.top = '40%'; div.style.left = '50%';
+      div.style.transform = 'translate(-50%, -50%)';
+      div.style.fontWeight = '800'; div.style.fontSize = '1.2rem';
+      div.style.color = '#fff'; div.style.textShadow = '0 2px 10px rgba(0,0,0,0.3)';
+      div.style.pointerEvents = 'none'; div.style.transition = 'all 1s ease-out';
+      div.style.zIndex = '100'; div.style.width = '100%'; div.style.textAlign = 'center';
+      
+      document.querySelector('.game-container').appendChild(div);
+
+      setTimeout(() => { div.style.top = '20%'; div.style.opacity = '0'; }, 50);
+      setTimeout(() => div.remove(), 1000);
+    }
+
+    // Zamanla Azalan İhtiyaçlar (Her 5 saniyede bir)
+    setInterval(() => {
+      state.hunger = Math.max(0, state.hunger - 1);
+      state.happiness = Math.max(0, state.happiness - 0.5);
+      state.energy = Math.max(0, state.energy - 0.5);
+      if (state.hunger < 20) state.happiness = Math.max(0, state.happiness - 1);
+      updateUI();
+    }, 5000);
+
+    // Oyunu Başlat
+    loadGame();
+  </script>
+</body>
+</html>
